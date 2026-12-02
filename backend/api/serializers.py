@@ -1,6 +1,6 @@
 from django.contrib.auth.models import User
 from rest_framework import serializers
-from .models import Note
+from .models import Report, MessageCheck
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -14,8 +14,40 @@ class UserSerializer(serializers.ModelSerializer):
         return user
 
 
-class NoteSerializer(serializers.ModelSerializer):
+class ReportSerializer(serializers.ModelSerializer):
+    category_display = serializers.CharField(source="get_category_display", read_only=True)
+    status_display = serializers.CharField(source="get_status_display", read_only=True)
+    author_username = serializers.CharField(source="author.username", read_only=True)
+
     class Meta:
-        model = Note
-        fields = ["id", "title", "content", "created_at", "author"]
-        extra_kwargs = {"author": {"read_only": True}}
+        model = Report
+        fields = [
+            "id",
+            "title",
+            "category",
+            "category_display",
+            "phone_or_till",
+            "message_text",
+            "status",
+            "status_display",
+            "created_at",
+            "author",
+            "author_username",
+        ]
+        read_only_fields = ["author", "author_username", "status", "status_display", "created_at"]
+
+
+class MessageCheckSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MessageCheck
+        fields = [
+            "id",
+            "message_text",
+            "risk_score",
+            "verdict",
+            "category_label",
+            "reasons",
+            "advice",
+            "created_at",
+        ]
+        read_only_fields = ["risk_score", "verdict", "category_label", "reasons", "advice", "created_at"]

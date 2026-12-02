@@ -1,0 +1,153 @@
+.salama-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #f4f7f5;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #0f172a;
+}
+
+.salama-main {
+    flex: 1;
+}
+
+/* Navbar */
+.salama-navbar {
+    background-color: #0f172a;
+    color: #ffffff;
+    border-bottom: 3px solid #16a34a;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.salama-navbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.salama-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #ffffff;
+}
+
+.salama-brand-mark {
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.salama-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.salama-brand-text strong {
+    font-size: 1.1rem;
+    letter-spacing: 0.2px;
+}
+
+.salama-brand-text small {
+    font-size: 0.72rem;
+    color: #86efac;
+}
+
+.salama-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.salama-nav-link {
+    color: #e2e8f0;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 7px 12px;
+    border-radius: 6px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.salama-nav-link:hover,
+.salama-nav-link.active {
+    background-color: #1e293b;
+    color: #ffffff;
+}
+
+.salama-logout-btn {
+    background-color: #dc2626;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 6px;
+    margin-left: 6px;
+    transition: background-color 0.15s ease;
+}
+
+.salama-logout-btn:hover {
+    background-color: #b91c1c;
+}
+
+/* Footer */
+.salama-footer {
+    background-color: #0f172a;
+    color: #cbd5e1;
+    border-top: 1px solid #1e293b;
+    margin-top: 40px;
+}
+
+.salama-footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+}
+
+.salama-footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.salama-footer-brand strong {
+    color: #ffffff;
+}
+
+.salama-footer-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.salama-footer-meta a {
+    color: #86efac;
+    text-decoration: none;
+}
+
+.salama-footer-meta a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+    .salama-navbar-inner,
+    .salama-footer-inner {
+        padding: 12px 16px;
+    }
+}

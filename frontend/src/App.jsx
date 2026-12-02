@@ -1,10 +1,10 @@
-import react from "react"
+import React from "react"
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import Login from "./pages/Login"
 import Register from "./pages/Register"
 import Home from "./pages/Home"
 import NotFound from "./pages/NotFound"
-import ProtectesRoutes from "./components/ProtectesRoutes"
+import ProtectedRoute from "./components/ProtectesRoutes" // Keep file path, export name adjusted if needed
 import Update from "./pages/Update"
 
 function Logout() {
@@ -24,23 +24,23 @@ function App() {
         <Route
           path="/"
           element={
-            <ProtectesRoutes>
+            <ProtectedRoute>
               <Home />
-            </ProtectesRoutes>
+            </ProtectedRoute>
           }
         />
         <Route
-          path="/notes/update/:id"
+          path="/reports/update/:id"
           element={
-            <ProtectesRoutes>
+            <ProtectedRoute>
               <Update />
-            </ProtectesRoutes>
+            </ProtectedRoute>
           }
         />
         <Route path="/login" element={<Login />} />
         <Route path="/logout" element={<Logout />} />
         <Route path="/register" element={<RegisterAndLogout />} />
-        <Route path="*" element={<NotFound />}></Route>
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   )
