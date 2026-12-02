@@ -1,4 +1,4 @@
-# Notes-app implemented with Django Framework and React(Vite) Framework
+# Salama implemented with Django Framework and React(Vite) Framework
 
 A full-stack web application featuring a **React frontend** built using **Vite** and a **Django backend**. The application uses Django REST Framework (DRF) for building RESTful APIs and **JWT (JSON Web Tokens)** for secure user authentication.
 
@@ -41,9 +41,9 @@ Before you begin, ensure you have the following installed:
 
 ### 1. Clone the Repository
 
-      git clone https://github.com/DarylAdrien/Notes-app-with-Django-and-react.git
+      git clone https://github.com/Damaris634/Salama.git
 
-      cd Notes-app-with-Django-and-react
+      cd Salama
 
 
 ### 2. Backend Setup (Django + DRF + JWT)
@@ -141,6 +141,4 @@ Push to the branch: git push origin feature-name
 
 Open a pull request.
 
-## License
 
-This project is licensed under the MIT License. See the LICENSE file for details.
