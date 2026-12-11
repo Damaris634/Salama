@@ -1,0 +1,135 @@
+/* Spacious Card & Section Containers */
+.portal-main .card-panel,
+.portal-main .portal-card {
+    padding: 24px 28px;
+    border-radius: 10px;
+}
+
+.portal-main .card-panel h3,
+.portal-main .portal-card-header h2 {
+    margin: 0 0 12px;
+    font-size: 1.2rem;
+    line-height: 1.35;
+}
+
+.portal-main .tool-subtext {
+    margin: 0 0 20px;
+    line-height: 1.6;
+}
+
+/* Grids & Spacing Between Sections */
+.portal-main .tools-grid,
+.portal-main .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+}
+
+/* Form Layout: Stacked Labels & Full-Width Controls */
+.portal-main .tool-form,
+.portal-main .note-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.portal-main .form-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 0;
+}
+
+.portal-main .form-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: #1e293b;
+}
+
+/* Spacious Inputs, Selects, and Textareas */
+.portal-main input[type="text"],
+.portal-main input[type="search"],
+.portal-main select,
+.portal-main textarea {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #0f172a;
+}
+
+.portal-main textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.portal-main input[type="text"]:focus,
+.portal-main input[type="search"]:focus,
+.portal-main select:focus,
+.portal-main textarea:focus {
+    outline: none;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+}
+
+/* Lookup Row Spacing */
+.portal-main .lookup-row {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.portal-main .lookup-row input {
+    flex: 1 1 220px;
+}
+
+/* Spacious Buttons */
+.portal-main button,
+.portal-main .btn-primary,
+.portal-main .btn-secondary {
+    align-self: flex-start;
+    padding: 11px 20px;
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* Filter Bar & List Spacing */
+.portal-main .list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.portal-main .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.portal-main .filter-group select {
+    width: auto;
+    min-width: 180px;
+    padding: 9px 12px;
+}
+
+.portal-main .notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}

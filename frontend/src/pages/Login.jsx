@@ -31,7 +31,7 @@ function Login() {
             if (res.status === 200) {
                 localStorage.setItem(ACCESS_TOKEN, res.data.access);
                 localStorage.setItem(REFRESH_TOKEN, res.data.refresh);
-                navigate("/");
+                navigate("/dashboard");
             }
         } catch (err) {
             const data = err.response?.data;
@@ -111,6 +111,9 @@ function Login() {
 
                 <p className="auth-footer-text">
                     Don't have an account? <Link to="/register">Create one</Link>
+                </p>
+                <p className="auth-footer-text">
+                    <Link to="/">Back to Home</Link>
                 </p>
             </div>
         </div>

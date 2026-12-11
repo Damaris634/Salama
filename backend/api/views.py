@@ -1,13 +1,85 @@
 import re
+from django.conf import settings
 from django.contrib.auth.models import User
+from django.contrib.auth.tokens import default_token_generator
+from django.core.mail import send_mail
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from .serializers import UserSerializer, ReportSerializer, MessageCheckSerializer
-from .models import Report, MessageCheck
+from .models import MessageCheck, Report
+from .serializers import MessageCheckSerializer, ReportSerializer, UserSerializer
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def request_password_reset(request):
+    email = (request.data.get("email") or "").strip().lower()
+    if not email:
+        return Response({"email": ["Please enter your email address."]}, status=status.HTTP_400_BAD_REQUEST)
+
+    generic_msg = {
+        "detail": "If an account with that email exists, a password reset link has been sent."
+    }
+
+    user = User.objects.filter(email__iexact=email, is_active=True).first()
+    if user and user.has_usable_password():
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = default_token_generator.make_token(user)
+        frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:5173").rstrip("/")
+        reset_link = f"{frontend_url}/reset-password/{uid}/{token}"
+
+        send_mail(
+            subject="Reset your Salama Shield password",
+            message=(
+                f"Hi {user.username},\n\n"
+                f"Use the link below to reset your Salama Shield password:\n{reset_link}\n\n"
+                f"If you did not request this, you can safely ignore this email."
+            ),
+            from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@salamashield.local"),
+            recipient_list=[user.email],
+            fail_silently=False,
+        )
+
+    return Response(generic_msg, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def confirm_password_reset(request):
+    uid = (request.data.get("uid") or "").strip()
+    token = (request.data.get("token") or "").strip()
+    new_password = request.data.get("new_password") or ""
+
+    if not uid or not token or not new_password:
+        return Response(
+            {"detail": "uid, token, and new_password are required."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if len(new_password) < 8:
+        return Response(
+            {"new_password": ["Password must be at least 8 characters long."]},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        user_id = urlsafe_base64_decode(uid).decode()
+        user = User.objects.get(pk=user_id, is_active=True)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        return Response({"detail": "Invalid or expired reset link."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if not default_token_generator.check_token(user, token):
+        return Response({"detail": "Invalid or expired reset link."}, status=status.HTTP_400_BAD_REQUEST)
+
+    user.set_password(new_password)
+    user.save()
+    return Response({"detail": "Password has been reset successfully."}, status=status.HTTP_200_OK)
+
 
 try:
     from detector.engine import analyze as _salama_analyze
@@ -66,16 +138,48 @@ def _normalize_detector_output(raw, fallback_text: str):
     if not isinstance(raw, dict):
         return _starter_score_message(fallback_text)
 
-    verdict = str(raw.get("verdict") or "suspicious").strip().lower()
-    if verdict not in ("safe", "suspicious", "scam"):
-        verdict = "suspicious"
-
-    raw_score = raw.get("risk_score", raw.get("score", 0))
+    raw_score = raw.get("risk_score", raw.get("score"))
     try:
         score = int(round(float(raw_score)))
+        has_valid_score = True
     except (TypeError, ValueError):
         score = 0
+        has_valid_score = False
     score = max(0, min(100, score))
+
+    normalized_verdict = (
+        str(raw.get("verdict") or "")
+        .strip()
+        .lower()
+        .replace("-", "_")
+        .replace(" ", "_")
+    )
+    verdict_map = {
+        "safe": MessageCheck.Verdict.SAFE,
+        "legit": MessageCheck.Verdict.SAFE,
+        "legitimate": MessageCheck.Verdict.SAFE,
+        "benign": MessageCheck.Verdict.SAFE,
+        "low_risk": MessageCheck.Verdict.SAFE,
+        "suspicious": MessageCheck.Verdict.SUSPICIOUS,
+        "medium_risk": MessageCheck.Verdict.SUSPICIOUS,
+        "caution": MessageCheck.Verdict.SUSPICIOUS,
+        "scam": MessageCheck.Verdict.SCAM,
+        "high_risk": MessageCheck.Verdict.SCAM,
+        "fraud": MessageCheck.Verdict.SCAM,
+        "phishing": MessageCheck.Verdict.SCAM,
+    }
+
+    if normalized_verdict in verdict_map:
+        verdict = verdict_map[normalized_verdict]
+    elif has_valid_score:
+        if score >= 60:
+            verdict = MessageCheck.Verdict.SCAM
+        elif score >= 30:
+            verdict = MessageCheck.Verdict.SUSPICIOUS
+        else:
+            verdict = MessageCheck.Verdict.SAFE
+    else:
+        verdict = MessageCheck.Verdict.SUSPICIOUS
 
     category_label = (
         raw.get("category_label")
@@ -93,7 +197,12 @@ def _normalize_detector_output(raw, fallback_text: str):
 
     advice = (raw.get("advice") or "").strip()
     if not advice:
-        advice = "Do not send money, share your PIN/OTP, or click suspicious links without verifying."
+        if verdict == MessageCheck.Verdict.SCAM:
+            advice = "Do not send money, share your PIN/OTP, or click suspicious links without verifying."
+        elif verdict == MessageCheck.Verdict.SUSPICIOUS:
+            advice = "Treat with caution. Double-check the sender and confirm any request before taking action."
+        else:
+            advice = "Looks routine, but always protect your PIN and OTP and verify unfamiliar requests."
 
     return {
         "risk_score": score,

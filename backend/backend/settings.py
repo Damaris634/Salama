@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     'api',
     "rest_framework",
     "corsheaders",
+    'rest_framework_simplejwt',
 
 ]
 
@@ -135,3 +136,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOWS_CREDENTIALS = True
+FRONTEND_URL = "http://localhost:5173"
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "Salama Shield <no-reply@salamashield.local>"

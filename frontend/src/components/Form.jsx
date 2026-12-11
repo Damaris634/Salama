@@ -1,6 +1,7 @@
 import { useState } from "react";
-import api from "../api";
 import { useNavigate } from "react-router-dom";
+import api from "../api";
+import ForgotPasswordModal from "./ForgotPasswordModal";
 import "../styles/Form.css";
 
 function Form({ route, method }) {
@@ -8,6 +9,7 @@ function Form({ route, method }) {
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [forgotOpen, setForgotOpen] = useState(false);
     const navigate = useNavigate();
 
     const isLogin = method === "login";
@@ -63,61 +65,69 @@ function Form({ route, method }) {
     }
 
     return (
-        <div className="login-backdrop">
-            <div className="login-card">
-                <div className="login-banner">
-                    <h1>{title}</h1>
-                    <div className="login-badge">
-                        <span>SCAM</span>
-                        <span>SHIELD</span>
+        <>
+            <div className="login-backdrop">
+                <div className="login-card">
+                    <div className="login-banner">
+                        <h1>{title}</h1>
+                        <div className="login-badge">
+                            <span>SCAM</span>
+                            <span>SHIELD</span>
+                        </div>
                     </div>
+
+                    <form className="login-body" onSubmit={handleSubmit}>
+                        <p className="login-subtitle">
+                            Please enter your login details to access Salama Scam Shield security dashboard.
+                        </p>
+
+                        {error && <p className="login-error">{error}</p>}
+
+                        <div className="form-row">
+                            <label htmlFor="username">Username</label>
+                            <input
+                                id="username"
+                                type="text"
+                                placeholder="Enter your username"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="form-row">
+                            <label htmlFor="password">Password</label>
+                            <input
+                                id="password"
+                                type="password"
+                                placeholder="Enter your password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="login-actions">
+                            <button
+                                type="button"
+                                className="btn-forgot"
+                                onClick={() => setForgotOpen(true)}
+                            >
+                                Forgot password?
+                            </button>
+                            <button type="submit" className="btn-signin" disabled={loading}>
+                                {loading ? "Signing in..." : "Sign In"}
+                            </button>
+                        </div>
+                    </form>
                 </div>
-
-                <form className="login-body" onSubmit={handleSubmit}>
-                    <p className="login-subtitle">
-                        Please enter your login details  to access Salama Scam Shield security dashboard .                    </p>
-
-                    {error && <p className="login-error">{error}</p>}
-
-                    <div className="form-row">
-                        <label htmlFor="username">Username</label>
-                        <input
-                            id="username"
-                            type="text"
-                            placeholder="Enter your username"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            required
-                        />
-                    </div>
-
-                    <div className="form-row">
-                        <label htmlFor="password">Password</label>
-                        <input
-                            id="password"
-                            type="password"
-                            placeholder="Enter your password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
-                    </div>
-
-                    <div className="login-actions">
-                        <button
-                            type="button"
-                            className="btn-forgot"
-                            onClick={() => navigate("/forgot-password")}
-                        >
-                            Forgot password?
-                        </button>
-                        <button type="submit" className="btn-signin" disabled={loading}>
-                            {loading ? "Signing in..." : "Sign In"}
-                        </button>
-                    </div>
-                </form>
             </div>
-        </div>
+
+            <ForgotPasswordModal
+                isOpen={forgotOpen}
+                onClose={() => setForgotOpen(false)}
+            />
+        </>
     );
 }
 

@@ -150,6 +150,9 @@ function Register({ route = "/api/user/register/" }) {
                 <p className="auth-footer-text">
                     Already have an account? <Link to="/login">Sign in</Link>
                 </p>
+                <p className="auth-footer-text">
+                    <Link to="/">Back to Home</Link>
+                </p>
             </div>
         </div>
     );
