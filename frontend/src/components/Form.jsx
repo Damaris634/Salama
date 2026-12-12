@@ -5,7 +5,7 @@ import ForgotPasswordModal from "./ForgotPasswordModal";
 import "../styles/Form.css";
 
 function Form({ route, method }) {
-    const [username, setUsername] = useState("");
+    const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -13,24 +13,39 @@ function Form({ route, method }) {
     const navigate = useNavigate();
 
     const isLogin = method === "login";
-    const title = isLogin ? "Scam Shield Login" : "Register";
+    const title = isLogin ? "Scam Shield Login" : "Create Account";
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
         setError("");
 
+        const normalizedEmail = email.trim().toLowerCase();
+
         try {
-            const res = await api.post(route, { username, password });
             if (isLogin) {
+                const res = await api.post(route, {
+                    username: normalizedEmail,
+                    password,
+                });
                 localStorage.setItem("access", res.data.access);
                 localStorage.setItem("refresh", res.data.refresh);
-                navigate("/");
+                navigate("/dashboard");
             } else {
+                await api.post(route, {
+                    email: normalizedEmail,
+                    password,
+                });
                 navigate("/login");
             }
         } catch (err) {
-            setError(err.response?.data?.detail || "Invalid username or password.");
+            setError(
+                err.response?.data?.email?.[0] ||
+                err.response?.data?.username?.[0] ||
+                err.response?.data?.password?.[0] ||
+                err.response?.data?.detail ||
+                (isLogin ? "Invalid email or password." : "Could not create account.")
+            );
         } finally {
             setLoading(false);
         }
@@ -43,18 +58,22 @@ function Form({ route, method }) {
                 {error && <p className="login-error">{error}</p>}
                 <input
                     className="form-input"
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Username"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Email address"
                     required
                 />
                 <input
                     className="form-input"
                     type="password"
+                    name="password"
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Password"
+                    placeholder="Password (min 8 characters)"
                     required
                 />
                 <button className="form-button" type="submit" disabled={loading}>
@@ -78,19 +97,21 @@ function Form({ route, method }) {
 
                     <form className="login-body" onSubmit={handleSubmit}>
                         <p className="login-subtitle">
-                            Please enter your login details to access Salama Scam Shield security dashboard.
+                            Please enter your email and password to access the Salama Shield security dashboard.
                         </p>
 
                         {error && <p className="login-error">{error}</p>}
 
                         <div className="form-row">
-                            <label htmlFor="username">Username</label>
+                            <label htmlFor="email">Email Address</label>
                             <input
-                                id="username"
-                                type="text"
-                                placeholder="Enter your username"
-                                value={username}
-                                onChange={(e) => setUsername(e.target.value)}
+                                id="email"
+                                type="email"
+                                name="email"
+                                autoComplete="email"
+                                placeholder="you@example.com"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
                                 required
                             />
                         </div>
@@ -100,6 +121,8 @@ function Form({ route, method }) {
                             <input
                                 id="password"
                                 type="password"
+                                name="password"
+                                autoComplete="current-password"
                                 placeholder="Enter your password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}

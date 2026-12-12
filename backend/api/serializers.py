@@ -4,13 +4,30 @@ from .models import Report, MessageCheck
 
 
 class UserSerializer(serializers.ModelSerializer):
+    email = serializers.EmailField(required=True)
+
     class Meta:
         model = User
-        fields = ["id", "username", "password"]
-        extra_kwargs = {"password": {"write_only": True}}
+        fields = ["id", "email", "password"]
+        extra_kwargs = {"password": {"write_only": True, "min_length": 8}}
+
+    def validate_email(self, value):
+        normalized = value.strip().lower()
+        if (
+            User.objects.filter(username__iexact=normalized).exists()
+            or User.objects.filter(email__iexact=normalized).exists()
+        ):
+            raise serializers.ValidationError("An account with this email already exists.")
+        return normalized
 
     def create(self, validated_data):
-        user = User.objects.create_user(**validated_data)
+        email = validated_data["email"]
+        password = validated_data["password"]
+        user = User.objects.create_user(
+            username=email,
+            email=email,
+            password=password,
+        )
         return user
 
 

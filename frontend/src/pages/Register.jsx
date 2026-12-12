@@ -1,161 +1,248 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api";
-import "../styles/Auth.css";
 
-function Register({ route = "/api/user/register/" }) {
-    const [username, setUsername] = useState("");
-    const [password, setPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
-    const [errorMsg, setErrorMsg] = useState("");
-    const [successMsg, setSuccessMsg] = useState("");
-    const [loading, setLoading] = useState(false);
-    const navigate = useNavigate();
+export default function Register() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setErrorMsg("");
-        setSuccessMsg("");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
 
-        const cleanUsername = username.trim();
-        if (!cleanUsername || !password) {
-            setErrorMsg("Please enter both a username and a password.");
-            return;
-        }
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      setError("Please enter your email address.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
 
-        if (password.length < 6) {
-            setErrorMsg("Password should be at least 6 characters long.");
-            return;
-        }
+    setLoading(true);
+    try {
+      await api.post("/api/user/register/", {
+        email: normalizedEmail,
+        password,
+      });
+      navigate("/login");
+    } catch (err) {
+      setError(
+        err.response?.data?.email?.[0] ||
+          err.response?.data?.username?.[0] ||
+          err.response?.data?.password?.[0] ||
+          err.response?.data?.detail ||
+          "Could not create account."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        if (password !== confirmPassword) {
-            setErrorMsg("Passwords do not match.");
-            return;
-        }
-
-        setLoading(true);
-        try {
-            const res = await api.post(route, {
-                username: cleanUsername,
-                password,
-            });
-
-            if (res.status === 201 || res.status === 200) {
-                setSuccessMsg("Account created! Redirecting to sign in...");
-                setTimeout(() => {
-                    navigate("/login");
-                }, 900);
-            }
-        } catch (err) {
-            const data = err.response?.data;
-            if (typeof data === "string") {
-                setErrorMsg(data);
-            } else if (data?.username) {
-                setErrorMsg(
-                    Array.isArray(data.username) ? data.username[0] : data.username
-                );
-            } else if (data?.password) {
-                setErrorMsg(
-                    Array.isArray(data.password) ? data.password[0] : data.password
-                );
-            } else if (data?.detail) {
-                setErrorMsg(data.detail);
-            } else {
-                setErrorMsg("Could not create account. Please try again.");
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    return (
-        <div className="auth-page">
-            <div className="auth-card">
-                <div className="auth-brand">
-                    <div className="auth-badge" aria-hidden="true">
-                        🛡️
-                    </div>
-                    <div>
-                        <span className="auth-title">Salama</span>
-                        <span className="auth-subtitle">Scam Shield</span>
-                    </div>
-                </div>
-
-                <h1 className="auth-heading">Create your account</h1>
-                <p className="auth-subheading">
-                    Check suspicious messages, look up numbers, and log scam reports.
-                </p>
-
-                {errorMsg && (
-                    <div className="auth-alert auth-alert-error" role="alert">
-                        {errorMsg}
-                    </div>
-                )}
-
-                {successMsg && (
-                    <div className="auth-alert auth-alert-success" role="status">
-                        {successMsg}
-                    </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="auth-form" noValidate>
-                    <div className="auth-field">
-                        <label htmlFor="reg-username">Username</label>
-                        <input
-                            id="reg-username"
-                            type="text"
-                            autoComplete="username"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            placeholder="Choose a username"
-                            required
-                        />
-                    </div>
-
-                    <div className="auth-field">
-                        <label htmlFor="reg-password">Password</label>
-                        <input
-                            id="reg-password"
-                            type="password"
-                            autoComplete="new-password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Create a password"
-                            required
-                        />
-                    </div>
-
-                    <div className="auth-field">
-                        <label htmlFor="reg-confirm-password">Confirm Password</label>
-                        <input
-                            id="reg-confirm-password"
-                            type="password"
-                            autoComplete="new-password"
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            placeholder="Re-enter your password"
-                            required
-                        />
-                    </div>
-
-                    <button
-                        type="submit"
-                        className="auth-submit"
-                        disabled={loading}
-                    >
-                        {loading ? "Creating account..." : "Create Account"}
-                    </button>
-                </form>
-
-                <p className="auth-footer-text">
-                    Already have an account? <Link to="/login">Sign in</Link>
-                </p>
-                <p className="auth-footer-text">
-                    <Link to="/">Back to Home</Link>
-                </p>
-            </div>
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "#f3f7f4",
+        padding: "24px 16px",
+      }}
+    >
+      <div
+        style={{
+          width: "100%",
+          maxWidth: "440px",
+          backgroundColor: "#ffffff",
+          borderRadius: "14px",
+          borderTop: "4px solid #15803d",
+          boxShadow: "0 12px 30px rgba(15, 23, 42, 0.08)",
+          padding: "28px",
+        }}
+      >
+        <div style={{ marginBottom: "18px" }}>
+          <div style={{ fontWeight: 700, fontSize: "1.05rem", color: "#0f172a" }}>
+            Salama
+          </div>
+          <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "#15803d" }}>
+            Scam Shield
+          </div>
         </div>
-    );
+
+        <h1 style={{ margin: "0 0 6px", fontSize: "1.65rem", color: "#0f172a" }}>
+          Create your account
+        </h1>
+        <p style={{ margin: "0 0 20px", fontSize: "0.92rem", color: "#475569" }}>
+          Check suspicious messages, look up numbers, and log scam reports.
+        </p>
+
+        {error && (
+          <div
+            style={{
+              backgroundColor: "#fef2f2",
+              border: "1px solid #fecaca",
+              color: "#b91c1c",
+              padding: "10px 12px",
+              borderRadius: "8px",
+              fontSize: "0.88rem",
+              marginBottom: "14px",
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit}>
+          <div style={{ marginBottom: "14px" }}>
+            <label
+              htmlFor="email"
+              style={{
+                display: "block",
+                fontWeight: 600,
+                fontSize: "0.9rem",
+                color: "#0f172a",
+                marginBottom: "6px",
+              }}
+            >
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              placeholder="Enter your email address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              style={{
+                width: "100%",
+                boxSizing: "border-box",
+                padding: "11px 12px",
+                borderRadius: "8px",
+                border: "1px solid #cbd5e1",
+                fontSize: "0.95rem",
+              }}
+            />
+          </div>
+
+          <div style={{ marginBottom: "14px" }}>
+            <label
+              htmlFor="password"
+              style={{
+                display: "block",
+                fontWeight: 600,
+                fontSize: "0.9rem",
+                color: "#0f172a",
+                marginBottom: "6px",
+              }}
+            >
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Create a password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              style={{
+                width: "100%",
+                boxSizing: "border-box",
+                padding: "11px 12px",
+                borderRadius: "8px",
+                border: "1px solid #cbd5e1",
+                fontSize: "0.95rem",
+              }}
+            />
+          </div>
+
+          <div style={{ marginBottom: "18px" }}>
+            <label
+              htmlFor="confirmPassword"
+              style={{
+                display: "block",
+                fontWeight: 600,
+                fontSize: "0.9rem",
+                color: "#0f172a",
+                marginBottom: "6px",
+              }}
+            >
+              Confirm Password
+            </label>
+            <input
+              id="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Re-enter your password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              style={{
+                width: "100%",
+                boxSizing: "border-box",
+                padding: "11px 12px",
+                borderRadius: "8px",
+                border: "1px solid #cbd5e1",
+                fontSize: "0.95rem",
+              }}
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              width: "100%",
+              padding: "12px",
+              borderRadius: "8px",
+              border: "none",
+              backgroundColor: "#15803d",
+              color: "#ffffff",
+              fontWeight: 600,
+              fontSize: "0.98rem",
+              cursor: "pointer",
+            }}
+          >
+            {loading ? "Creating Account..." : "Create Account"}
+          </button>
+        </form>
+
+        <div
+          style={{
+            marginTop: "18px",
+            textAlign: "center",
+            fontSize: "0.9rem",
+            color: "#475569",
+          }}
+        >
+          Already have an account?{" "}
+          <Link to="/login" style={{ color: "#15803d", fontWeight: 600, textDecoration: "none" }}>
+            Sign in
+          </Link>
+        </div>
+
+        <div style={{ marginTop: "10px", textAlign: "center" }}>
+          <Link
+            to="/"
+            style={{
+              color: "#15803d",
+              fontWeight: 600,
+              fontSize: "0.9rem",
+              textDecoration: "none",
+            }}
+          >
+            Back to Home
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-export default Register;
